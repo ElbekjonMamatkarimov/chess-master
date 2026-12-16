@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Elite Chess AI",
+  "description": "Play professional chess against an adaptive AI with advanced analytics, move evaluations, and a sleek modern interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

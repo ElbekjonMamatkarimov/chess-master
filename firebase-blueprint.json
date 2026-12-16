@@ -1,0 +1,302 @@
+{
+  "entities": {
+    "PlayerPublicProfile": {
+      "title": "Player Public Profile",
+      "description": "Non-PII public rating and leaderboard profile for a registered Chess Master player.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_ .-]+$"
+        },
+        "titleBadge": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "elo": {
+          "type": "number"
+        },
+        "peakElo": {
+          "type": "number"
+        },
+        "puzzleRating": {
+          "type": "number"
+        },
+        "gamesPlayed": {
+          "type": "number"
+        },
+        "wins": {
+          "type": "number"
+        },
+        "rushHighScore": {
+          "type": "number"
+        },
+        "visionBestScore": {
+          "type": "number"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "username",
+        "elo",
+        "peakElo",
+        "puzzleRating",
+        "gamesPlayed",
+        "wins",
+        "rushHighScore",
+        "visionBestScore",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateAccount": {
+      "title": "User Private Account",
+      "description": "Owner-isolated Chess Master account profile, PII email, preferences, puzzle progress, and completed lessons.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_ .-]+$"
+        },
+        "elo": {
+          "type": "number"
+        },
+        "peakElo": {
+          "type": "number"
+        },
+        "gamesPlayed": {
+          "type": "number"
+        },
+        "winStreak": {
+          "type": "number"
+        },
+        "bestWinStreak": {
+          "type": "number"
+        },
+        "puzzleRating": {
+          "type": "number"
+        },
+        "puzzleStreak": {
+          "type": "number"
+        },
+        "puzzleBestStreak": {
+          "type": "number"
+        },
+        "rushHighScore": {
+          "type": "number"
+        },
+        "visionBestScore": {
+          "type": "number"
+        },
+        "visionBestAccuracy": {
+          "type": "number"
+        },
+        "solvedPuzzleIds": {
+          "type": "array",
+          "description": "Bounded list of solved tactical puzzle IDs."
+        },
+        "unlockedAchievements": {
+          "type": "array",
+          "description": "Bounded list of unlocked Chess Master milestone IDs."
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "Bounded list of completed interactive academy lesson IDs."
+        },
+        "boardTheme": {
+          "type": "string",
+          "enum": ["emerald", "obsidian", "walnut", "cyber"],
+          "maxLength": 20
+        },
+        "pieceSet": {
+          "type": "string",
+          "enum": ["staunton", "imperial", "neo"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "username",
+        "elo",
+        "peakElo",
+        "gamesPlayed",
+        "winStreak",
+        "bestWinStreak",
+        "puzzleRating",
+        "rushHighScore",
+        "visionBestScore",
+        "unlockedAchievements",
+        "completedLessonIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedCloudGame": {
+      "title": "Saved Cloud Game",
+      "description": "A completed or analyzed match saved inside a player's private archive.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "number"
+        },
+        "playerColor": {
+          "type": "string",
+          "enum": ["w", "b"],
+          "maxLength": 2
+        },
+        "opponentName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "opponentElo": {
+          "type": "number"
+        },
+        "opponentId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "timeControlLabel": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "result": {
+          "type": "string",
+          "enum": ["win", "loss", "draw"],
+          "maxLength": 10
+        },
+        "winner": {
+          "type": "string",
+          "enum": ["w", "b", "draw"],
+          "maxLength": 10
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "pgn": {
+          "type": "string",
+          "maxLength": 25000
+        },
+        "totalMoves": {
+          "type": "number"
+        },
+        "openingEco": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "openingName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "playerAccuracy": {
+          "type": "number"
+        },
+        "opponentAccuracy": {
+          "type": "number"
+        },
+        "brilliancies": {
+          "type": "number"
+        },
+        "blunders": {
+          "type": "number"
+        },
+        "mistakes": {
+          "type": "number"
+        },
+        "misses": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "date",
+        "playerColor",
+        "opponentName",
+        "opponentElo",
+        "opponentId",
+        "timeControlLabel",
+        "result",
+        "winner",
+        "reason",
+        "pgn",
+        "totalMoves",
+        "openingEco",
+        "openingName",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerPublicProfile" },
+      "description": "Public non-PII Chess Master leaderboard profiles indexed by user UID."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Private owner-only user account document holding email, rating stats, and synced progress."
+    },
+    "/users/{userId}/games/{gameId}": {
+      "schema": { "$ref": "#/entities/SavedCloudGame" },
+      "description": "Owner-only subcollection of cloud-archived PGN matches and CAPS2 summaries."
+    }
+  }
+}

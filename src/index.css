@@ -1,0 +1,116 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --salon-bg: #161512;
+    --salon-rail: #1C1A17;
+    --salon-surface: #262421;
+    --salon-elevated: #2F2D29;
+    --salon-gold: #D4A853;
+    --salon-emerald: #10B981;
+    --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--salon-bg);
+    color: #F3F1EC;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer components {
+  .salon-panel {
+    background-color: #262421;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      0 20px 48px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .salon-card-interactive {
+    transition:
+      transform 150ms var(--ease-luxury),
+      border-color 150ms var(--ease-luxury),
+      background-color 150ms var(--ease-luxury);
+  }
+
+  .salon-card-interactive:hover {
+    transform: translateY(-1px);
+  }
+
+  .salon-card-interactive:active {
+    transform: translateY(0);
+  }
+
+  .salon-cta-primary {
+    background-color: #10B981;
+    background-image: linear-gradient(180deg, #10B981 0%, #059669 100%);
+    box-shadow:
+      0 8px 22px rgba(16, 185, 129, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition:
+      transform 150ms var(--ease-luxury),
+      filter 150ms var(--ease-luxury),
+      box-shadow 150ms var(--ease-luxury);
+  }
+
+  .salon-cta-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow:
+      0 12px 28px rgba(16, 185, 129, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  }
+
+  .salon-cta-primary:active {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salon-card-interactive,
+  .salon-cta-primary {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Custom thin dark scrollbars for move lists & analytics panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+

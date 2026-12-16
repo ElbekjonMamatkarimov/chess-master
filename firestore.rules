@@ -1,0 +1,236 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStringArray(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 64));
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidPlayerPublic(data, playerId) {
+      return data.keys().hasAll([
+          'uid', 'username', 'elo', 'peakElo', 'puzzleRating',
+          'gamesPlayed', 'wins', 'rushHighScore', 'visionBestScore',
+          'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'titleBadge', 'country', 'elo', 'peakElo',
+          'puzzleRating', 'gamesPlayed', 'wins', 'rushHighScore',
+          'visionBestScore', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == playerId
+        && data.uid == request.auth.uid
+        && data.username is string
+        && data.username.size() >= 2
+        && data.username.size() <= 32
+        && data.username.matches('^[a-zA-Z0-9_ .-]+$')
+        && (!('titleBadge' in data) || (data.titleBadge is string && data.titleBadge.size() <= 12))
+        && (!('country' in data) || (data.country is string && data.country.size() <= 8))
+        && data.elo is number && data.elo >= 100 && data.elo <= 4000
+        && data.peakElo is number && data.peakElo >= 100 && data.peakElo <= 4000
+        && data.puzzleRating is number && data.puzzleRating >= 100 && data.puzzleRating <= 4500
+        && data.gamesPlayed is number && data.gamesPlayed >= 0 && data.gamesPlayed <= 1000000
+        && data.wins is number && data.wins >= 0 && data.wins <= 1000000
+        && data.rushHighScore is number && data.rushHighScore >= 0 && data.rushHighScore <= 500
+        && data.visionBestScore is number && data.visionBestScore >= 0 && data.visionBestScore <= 500
+        && data.isPublic is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'username', 'elo', 'peakElo', 'gamesPlayed',
+          'winStreak', 'bestWinStreak', 'puzzleRating', 'rushHighScore',
+          'visionBestScore', 'unlockedAchievements', 'completedLessonIds',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'username', 'elo', 'peakElo', 'gamesPlayed',
+          'winStreak', 'bestWinStreak', 'puzzleRating', 'puzzleStreak',
+          'puzzleBestStreak', 'rushHighScore', 'visionBestScore',
+          'visionBestAccuracy', 'solvedPuzzleIds', 'unlockedAchievements',
+          'completedLessonIds', 'boardTheme', 'pieceSet', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.username is string
+        && data.username.size() >= 2
+        && data.username.size() <= 32
+        && data.username.matches('^[a-zA-Z0-9_ .-]+$')
+        && data.elo is number && data.elo >= 100 && data.elo <= 4000
+        && data.peakElo is number && data.peakElo >= 100 && data.peakElo <= 4000
+        && data.gamesPlayed is number && data.gamesPlayed >= 0 && data.gamesPlayed <= 1000000
+        && data.winStreak is number && data.winStreak >= 0 && data.winStreak <= 10000
+        && data.bestWinStreak is number && data.bestWinStreak >= 0 && data.bestWinStreak <= 10000
+        && data.puzzleRating is number && data.puzzleRating >= 100 && data.puzzleRating <= 4500
+        && (!('puzzleStreak' in data) || (data.puzzleStreak is number && data.puzzleStreak >= 0))
+        && (!('puzzleBestStreak' in data) || (data.puzzleBestStreak is number && data.puzzleBestStreak >= 0))
+        && data.rushHighScore is number && data.rushHighScore >= 0 && data.rushHighScore <= 500
+        && data.visionBestScore is number && data.visionBestScore >= 0 && data.visionBestScore <= 500
+        && (!('visionBestAccuracy' in data) || (data.visionBestAccuracy is number && data.visionBestAccuracy >= 0 && data.visionBestAccuracy <= 100))
+        && (!('solvedPuzzleIds' in data) || isBoundedStringArray(data.solvedPuzzleIds, 500))
+        && isBoundedStringArray(data.unlockedAchievements, 30)
+        && isBoundedStringArray(data.completedLessonIds, 100)
+        && (!('boardTheme' in data) || data.boardTheme in ['emerald', 'obsidian', 'walnut', 'cyber'])
+        && (!('pieceSet' in data) || data.pieceSet in ['staunton', 'imperial', 'neo'])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedGame(data, userId, gameId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'date', 'playerColor', 'opponentName',
+          'opponentElo', 'opponentId', 'timeControlLabel', 'result',
+          'winner', 'reason', 'pgn', 'totalMoves', 'openingEco',
+          'openingName', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'date', 'playerColor', 'opponentName',
+          'opponentElo', 'opponentId', 'timeControlLabel', 'result',
+          'winner', 'reason', 'pgn', 'totalMoves', 'openingEco',
+          'openingName', 'playerAccuracy', 'opponentAccuracy',
+          'brilliancies', 'blunders', 'mistakes', 'misses', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && data.id == gameId
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.date is number && data.date > 0
+        && data.playerColor in ['w', 'b']
+        && data.opponentName is string && data.opponentName.size() >= 1 && data.opponentName.size() <= 64
+        && data.opponentElo is number && data.opponentElo >= 100 && data.opponentElo <= 4000
+        && data.opponentId is string && data.opponentId.size() >= 1 && data.opponentId.size() <= 40
+        && data.timeControlLabel is string && data.timeControlLabel.size() >= 1 && data.timeControlLabel.size() <= 32
+        && data.result in ['win', 'loss', 'draw']
+        && data.winner in ['w', 'b', 'draw']
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 32
+        && data.pgn is string && data.pgn.size() <= 25000
+        && data.totalMoves is number && data.totalMoves >= 0 && data.totalMoves <= 1000
+        && data.openingEco is string && data.openingEco.size() <= 16
+        && data.openingName is string && data.openingName.size() <= 120
+        && (!('playerAccuracy' in data) || (data.playerAccuracy is number && data.playerAccuracy >= 0 && data.playerAccuracy <= 100))
+        && (!('opponentAccuracy' in data) || (data.opponentAccuracy is number && data.opponentAccuracy >= 0 && data.opponentAccuracy <= 100))
+        && (!('brilliancies' in data) || (data.brilliancies is number && data.brilliancies >= 0))
+        && (!('blunders' in data) || (data.blunders is number && data.blunders >= 0))
+        && (!('mistakes' in data) || (data.mistakes is number && data.mistakes >= 0))
+        && (!('misses' in data) || (data.misses is number && data.misses >= 0))
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Match Blocks
+
+    // Public Leaderboard Profiles (Zero PII)
+    match /players/{playerId} {
+      allow get: if isSignedIn() && isValidId(playerId) && (isOwner(playerId) || (resource != null && existing().isPublic == true));
+      allow list: if isSignedIn() && existing().isPublic == true;
+      allow create: if isVerifiedOwner(playerId)
+        && isValidId(playerId)
+        && isValidPlayerPublic(incoming(), playerId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(playerId)
+        && isValidId(playerId)
+        && isValidPlayerPublic(incoming(), playerId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'titleBadge', 'country', 'elo', 'peakElo',
+          'puzzleRating', 'gamesPlayed', 'wins', 'rushHighScore',
+          'visionBestScore', 'isPublic', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(playerId) && isValidId(playerId);
+    }
+
+    // Private User Account (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrivate(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserPrivate(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'elo', 'peakElo', 'gamesPlayed', 'winStreak',
+          'bestWinStreak', 'puzzleRating', 'puzzleStreak', 'puzzleBestStreak',
+          'rushHighScore', 'visionBestScore', 'visionBestAccuracy',
+          'solvedPuzzleIds', 'unlockedAchievements', 'completedLessonIds',
+          'boardTheme', 'pieceSet', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      // Owner-only Saved Games Archive (Master Gate checks parent /users/{userId})
+      match /games/{gameId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(gameId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(gameId)
+          && isValidSavedGame(incoming(), userId, gameId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(gameId)
+          && isValidSavedGame(incoming(), userId, gameId)
+          && incoming().id == existing().id
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'playerAccuracy', 'opponentAccuracy', 'brilliancies',
+            'blunders', 'mistakes', 'misses'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(gameId);
+      }
+    }
+  }
+}
